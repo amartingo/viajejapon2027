@@ -70,6 +70,17 @@ h3{font-size:19px;margin:0 0 8px;line-height:1.25}
 .rt b{display:block;font-size:17px}.rt span{font-size:13px;color:var(--mut)}.rt strong{display:block;font-size:22px;margin-top:4px}
 .rt[aria-pressed=true]{border:2px solid var(--ver);padding:11px 13px;background:var(--ver2)}
 .nights{font-weight:900}
+.isles{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin:0 0 18px}
+.isle{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}
+.isle[data-on="1"]{border:2px solid var(--ver);padding:11px 13px;background:var(--ver2)}
+.isle .ih{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.isle table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.isle th{font-weight:500;color:var(--mut);padding:4px;text-align:center}
+.isle td{padding:3px}
+.isle td button{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:6px 4px;font-size:13px;min-height:44px;line-height:1.2}
+.isle td button b{display:block;font-size:14px}
+.isle td button.best{border-color:#1f8a4c;color:#1f8a4c}
+.isle td button[aria-pressed=true]{background:var(--ai);color:#fff;border-color:var(--ai)}
 .pcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:26px}
 .pc{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--card)}
 .pc h3{display:flex;align-items:center;gap:8px;margin-bottom:2px}
@@ -195,6 +206,7 @@ h3{font-size:19px;margin:0 0 8px;line-height:1.25}
  <section class="view" id="v-vuelos">
   <h2>Vuelos</h2>
   <p class="sub">Compara las dos rutas, elige día y vuelo en cada trayecto y el resumen se actualiza. Precios de Google Flights por persona, solo ida. La vuelta se puede alargar hasta el 8 de noviembre para estirar el viaje. Entre ciudades se va en tren y autobús.</p>
+  <div id="isles"></div>
   <div class="routes" id="routes"></div>
   <table class="sum stack" id="sum"></table>
   <div class="paxrow"><label for="pax">Viajeros</label><input id="pax" type="number" min="1" max="9" value="2" inputmode="numeric"><span class="note" id="paxnote"></span></div>
@@ -247,10 +259,14 @@ const CITIES=[
   hotels:[['Hankyu International','C','≈494 € por 2 noches'],['Zentis Osaka','A',''],['Cross Hotel','B',''],['Nikko Nara, si dormís en Nara','B','']]},
  {id:'kioto',name:'Kioto',jp:'京都',ll:[135.768,35.011],from:'2027-10-22',to:'2027-10-26',lab:[14,-8],
   hotels:[['Forza Kyoto Shijo Kawaramachi','C','≈339 € por 3 noches'],['Dhawa Yura Kyoto','A',''],['Hotel Gran Via','B','']]},
- {id:'miyako',name:'Isla de Miyako',short:'Miyako',jp:'宮古島',ll:[125.33,24.79],inset:true,from:'2027-10-26',to:'2027-10-29',
+ {id:'miyako',name:'Isla de Miyako',short:'Miyako',jp:'宮古島',ll:[125.33,24.79],inset:true,island:true,bounds:[125.13,24.95,330],from:'2027-10-26',to:'2027-10-29',
   hotels:[['Hilton Okinawa Miyako Island Resort','C','≈1.200 € por 3 noches con media pensión']],
   weather:{title:'Tiempo a finales de octubre',rows:[['Media normal de octubre (1991–2020)','25,6 °C · máx. 27,8 · mín. 23,4'],['Media normal de noviembre','23,1 °C'],['Agua del mar','28 °C en octubre'],['Lluvia normal en octubre','155 mm, unos 17 días con algo de lluvia'],['Últimos 10 días de octubre de 2023','25,1 °C, lo normal; octubre muy seco'],['Últimos 10 días de octubre de 2024','27,3 °C, bastante más calor de lo normal'],['Octubre de 2025','27,6 °C de media, el octubre más cálido registrado'],['Últimos 10 días de octubre de 2026','26,0 °C, más calor de lo normal; 385 mm de lluvia por el tifón 30 (22–24 oct)']],
    note:'Para vuestros días (26–29 oct) lo esperable son unos 25–27 °C de media, máximas de 28 °C y mínimas de 23 °C. Los últimos años han sido 1–2 °C más cálidos que la media. Puede llover algún rato y a finales de octubre todavía puede pasar algún tifón.'}},
+ {id:'okinawa',name:'Okinawa (Naha)',short:'Okinawa',jp:'沖縄',ll:[127.68,26.21],inset:true,island:true,bounds:[127.55,26.92,118],from:'2027-10-26',to:'2027-10-29',
+  hotels:[],
+  weather:{title:'Tiempo a finales de octubre en Naha',rows:[['Media normal de octubre (1991–2020)','25,8 °C · máx. 28,1 · mín. 23,5'],['Media normal de noviembre','22,7 °C'],['Agua del mar','27 °C en octubre'],['Lluvia normal en octubre','180 mm, unos 11 días con lluvia'],['Últimos 10 días de octubre de 2023','24,3 °C, lo normal; muy seco (12,5 mm)'],['Últimos 10 días de octubre de 2024','27,5 °C, 3 °C más de lo normal; 237 mm de lluvia'],['Últimos 10 días de octubre de 2025','26,2 °C, 1,7 °C más de lo normal; octubre de 2025 fue el más cálido desde 1890 (28,0 °C)']],
+   note:'Para vuestros días (26–29 oct) lo esperable son unos 25–27 °C de media, máximas de 28 °C y mínimas de 23–24 °C: casi igual que en Miyako. Los últimos años han sido más cálidos de lo normal y algún año ha llovido mucho.'}},
  {id:'tokio',name:'Tokio',jp:'東京',ll:[139.69,35.69],from:'2027-10-29',to:'2027-11-04',lab:[-16,-16],anchor:'end',
   hotels:[['Park Hotel Tokyo','AC','Cris lo usa su última noche: ≈288 €'],['Shibuya Tobu Hotel','C','≈356 € por 2 noches'],['Metropolitan Marunouchi','B','solo alojamiento']]}
 ];
@@ -277,6 +293,12 @@ miyako:{days:[
  D('2027-10-28','Snorkel y cabo Higashi-Hennazaki',[['9:00','Snorkel con tortugas en la playa Yoshino',24.7466,125.4425,''],['13:00','Cabo Higashi-Hennazaki',24.7296,125.4639,''],['16:00','Puente de Ikema y su mirador',24.9070,125.2680,'']]),
  D('2027-10-29','Vuelo a Tokio',[['8:30','Última mañana de playa',24.8060,125.2700,''],['11:45','Vuelo Miyako → Tokio (Haneda), directo',24.7828,125.2950,'',1]])],
  ideas:[['','Alquilar coche: casi todo está a menos de 40 min',24.7828,125.2950,'']]},
+okinawa:{days:[
+ D('2027-10-26','Llegada a Naha',[['16:00','Llegada al aeropuerto de Naha y monorraíl Yui Rail',26.2064,127.6466,'',1],['18:00','Calle Kokusai y mercado Makishi: cena okinawense',26.2155,127.6890,'']]),
+ D('2027-10-27','Naha y el sur',[['9:30','Castillo de Shuri',26.2170,127.7195,''],['12:00','Calle de cerámica Tsuboya Yachimun',26.2125,127.6920,''],['14:30','Santuario Sefa Utaki y cabo Chinen',26.1730,127.8270,''],['17:30','Atardecer en la playa Naminoue',26.2215,127.6720,'']]),
+ D('2027-10-28','Norte: acuario y playas',[['8:30','Coche hacia el norte por la autopista, 1 h 30 min',26.2064,127.6466,'',1],['10:30','Acuario Churaumi',26.6944,127.8779,''],['14:00','Isla de Kouri y su puente',26.6950,128.0200,''],['17:00','Atardecer en el cabo Manzamo',26.5049,127.8505,'']]),
+ D('2027-10-29','Vuelo a Tokio',[['9:00','Mañana libre en Naha',26.2155,127.6890,''],['13:00','Vuelo Naha → Tokio (Haneda)',26.2064,127.6466,'',1]])],
+ ideas:[['','Playa de Emerald (junto al acuario)',26.6960,127.8770,''],['','Mihama American Village',26.3165,127.7570,'']]},
 tokio:{days:[
  D('2027-10-29','Llegada',[['14:30','Llegada a Haneda y monorraíl al centro',35.5494,139.7798,'',1],['19:00','Cena en los callejones de Omoide Yokocho (Shinjuku)',35.6930,139.6995,'C']]),
  D('2027-10-30','Asakusa, Akihabara y centro',[['8:00','Templo Senso-ji, puerta Kaminarimon y calle Nakamise',35.7148,139.7967,'AC',0,'A primerísima hora, antes de las multitudes'],['9:30','Mirador gratuito del Centro de Información Turística de Asakusa',35.7107,139.7966,'C'],['10:30','Calle Kappabashi, utensilios de cocina',35.7143,139.7880,'C'],['12:30','Akihabara: electrónica, manga, Mandarake y Super Potato',35.6984,139.7731,'AC'],['15:30','Estación de Tokio: Character Street y Ramen Street',35.6812,139.7671,'C'],['17:00','Plaza Marunouchi y Palacio Imperial',35.6852,139.7528,'AC']]),
@@ -288,11 +310,11 @@ tokio:{days:[
  ideas:[['','Hakone: noche en ryokan con onsen y vistas al Fuji',35.2324,139.1069,'A',1,'Blau duerme en el Ryokan Yoshiike']]}
 };
 let uid=0;
-const SV=3;
+const SV=4;
 const mk=a=>({id:'p'+(++uid),t:a[0],txt:a[1],lat:a[2],lng:a[3],src:(a[4]||'').split('').filter(Boolean),x:a[5]?1:0,note:a[6]||''});
 function defaultState(){
  const c={};for(const k in DEF)c[k]={days:DEF[k].days.map(d=>({date:d.date,title:d.title,items:d.items.map(mk)})),ideas:DEF[k].ideas.map(mk)};
- return {rev:0,v:SV,pax:2,route:1,sel:Object.fromEntries(LEGS.map(l=>[l.id,l.def.slice()])),day:Object.fromEntries(LEGS.map(l=>[l.id,l.def[0]])),cities:c,uid};
+ return {rev:0,v:SV,island:'miyako',pax:2,route:1,sel:Object.fromEntries(LEGS.map(l=>[l.id,l.def.slice()])),day:Object.fromEntries(LEGS.map(l=>[l.id,l.def[0]])),cities:c,uid};
 }
 
 /* ---------- vuelos: Google Flights, 1 adulto, solo ida, 29/12/2026 ---------- */
@@ -304,12 +326,17 @@ const LEGS=[
  {id:'vueltaTYO',r:1,name:'Tokio → Madrid',a:'Tokio',b:'Madrid',ga:'TYO',gb:'MAD',plan:'2027-11-04',tz:-480,jp:'a',def:['2027-11-04','17:15|Etihad']},
  {id:'ida',r:2,name:'Madrid → Tokio',a:'Madrid',b:'Tokio',ga:'MAD',gb:'TYO',plan:'2027-10-18',tz:420,jp:'b',def:['2027-10-18','21:20|Iberia']},
  {id:'vuelta',r:2,name:'Osaka → Madrid',a:'Osaka',b:'Madrid',ga:'OSA',gb:'MAD',plan:'2027-11-03',tz:-480,jp:'a',def:['2027-11-03','15:40|China Southern']},
- {id:'osaMMY',r:'i',name:'Osaka → isla de Miyako',a:'Osaka',b:'Miyako',ga:'OSA',gb:'MMY',plan:'2027-10-26',tz:0,dom:1,def:['2027-10-26','14:05|ANA']},
- {id:'mmyTYO',r:'i',name:'Isla de Miyako → Tokio',a:'Miyako',b:'Tokio',ga:'MMY',gb:'TYO',plan:'2027-10-29',tz:0,dom:1,def:['2027-10-29','11:45|ANA']}
+ {id:'osaMMY',r:'i',isl:'miyako',name:'Osaka → isla de Miyako',a:'Osaka',b:'Miyako',ga:'OSA',gb:'MMY',plan:'2027-10-26',tz:0,dom:1,def:['2027-10-26','14:05|ANA']},
+ {id:'mmyTYO',r:'i',isl:'miyako',name:'Isla de Miyako → Tokio',a:'Miyako',b:'Tokio',ga:'MMY',gb:'TYO',plan:'2027-10-29',tz:0,dom:1,def:['2027-10-29','11:45|ANA']},
+ {id:'osaOKA',r:'i',isl:'okinawa',name:'Osaka → Okinawa (Naha)',a:'Osaka',b:'Naha',ga:'OSA',gb:'OKA',plan:'2027-10-26',tz:0,dom:1,def:['2027-10-26','']},
+ {id:'okaTYO',r:'i',isl:'okinawa',name:'Okinawa (Naha) → Tokio',a:'Naha',b:'Tokio',ga:'OKA',gb:'TYO',plan:'2027-10-29',tz:0,dom:1,def:['2027-10-29','']}
 ];
+const ISL_DAYS={out:['2027-10-25','2027-10-26','2027-10-27'],back:['2027-10-28','2027-10-29','2027-10-30']};
 const ROUTES={1:{name:'Ruta 1 · Llegar a Osaka, volver desde Tokio',sub:'La del plan: Osaka → Kioto → Miyako → Tokio'},2:{name:'Ruta 2 · Llegar a Tokio, volver desde Osaka',sub:'El plan se haría al revés: Tokio → Miyako → Kioto → Osaka'}};
 const legsOf=r=>LEGS.filter(l=>l.r===r);
-const domLegs=()=>LEGS.filter(l=>l.r==='i');
+const domLegs=(isl)=>LEGS.filter(l=>l.r==='i'&&l.isl===(isl||S.island));
+const VC=()=>CITIES.filter(c=>!c.island||c.id===S.island);
+const isl=()=>CITIES.find(c=>c.id===S.island);
 const daysOf=l=>FL.legs[l.id]||{};
 const okey=o=>o[3]+'|'+o[1];
 const rate=()=>(FL.fx&&FL.fx.EURJPY)||173;
@@ -323,7 +350,9 @@ const base=saved&&saved.cities?saved:defaultState();
 let S=JSON.parse(JSON.stringify(base));
 try{const d=JSON.parse(localStorage.getItem('jp27draft')||'null');if(d&&d.rev===base.rev&&d.state&&d.state.cities)S=d.state}catch(e){}
 uid=Math.max(uid,S.uid||0);
-if(!S.v||S.v<SV){const d0=defaultState();S.route=S.route===2?1:2;S.cities=d0.cities;S.uid=d0.uid;S.v=SV}
+if(!S.v||S.v<3){const d0=defaultState();S.route=S.route===2?1:2;S.cities=d0.cities;S.uid=d0.uid;S.v=3}
+if(S.v<SV){const d0=defaultState();if(!S.cities.okinawa){const off=uid;S.cities.okinawa=d0.cities.okinawa}S.v=SV}
+if(!S.island)S.island='miyako';
 S.sel=S.sel||{};S.day=S.day||{};if(!S.route)S.route=1;LEGS.forEach(l=>{const v=S.sel[l.id];if(!v||typeof v[1]!=='string')S.sel[l.id]=l.def.slice();if(!S.day[l.id])S.day[l.id]=l.def[0]});
 let dirty=JSON.stringify(S)!==JSON.stringify(base);
 let ART=null;
@@ -355,18 +384,18 @@ function nightsOf(r){const [i,v]=legsOf(r);const ci=chosen(i),cv=chosen(v);if(!c
 function cheapest(r){const [i,v]=legsOf(r);let bi=null,bv=null;for(const [d,os] of Object.entries(daysOf(i)))for(const o of os)if(!bi||o[0]<bi.o[0])bi={d,o};for(const [d,os] of Object.entries(daysOf(v)))for(const o of os)if(!bv||o[0]<bv.o[0])bv={d,o};return {bi,bv,t:(bi?bi.o[0]:0)+(bv?bv.o[0]:0)}}
 
 /* ---------- navegación ---------- */
-const NAV=[['inicio','Mapa'],['vuelos','Vuelos'],['planes','Los 3 planes'],...CITIES.map(c=>[c.id,c.name])];
+const NAV=()=>[['inicio','Mapa'],['vuelos','Vuelos'],['planes','Los 3 planes'],...VC().map(c=>[c.id,c.short||c.name])];
 let EDIT=null;
 function route(){
  const h=location.hash.slice(1)||'inicio';
  const city=CITIES.find(c=>c.id===h);
  const v=city?'ciudad':(['vuelos','planes'].includes(h)?h:'inicio');
  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
- $('nav').innerHTML=NAV.map(([id,t])=>`<a href="#${id}"${(id===h||(id==='inicio'&&v==='inicio'))?' aria-current="page"':''}>${t}</a>`).join('');
  EDIT=null;render();
 }
 function render(){
  const h=location.hash.slice(1)||'inicio';const city=CITIES.find(c=>c.id===h);
+ const v=city?'ciudad':(['vuelos','planes'].includes(h)?h:'inicio');$('nav').innerHTML=NAV().map(([id,t])=>`<a href="#${id}"${(id===h||(id==='inicio'&&v==='inicio'))?' aria-current="page"':''}>${t}</a>`).join('');
  if(city)renderCity(city);else if(h==='vuelos')renderFlights();else if(h==='planes')renderPlanes();else renderHome();
  renderFx();renderHeader();
 }
@@ -390,35 +419,36 @@ function renderHome(){
  const blue='#1d2b53';
  const routes=[['t',C.kioto,C.osaka,-.35]];
  /* recuadro de la isla de Miyako */
- const IX=338,IY=462,IW=212,IH=122,ip=([lo,la])=>[+(IX+14+(lo-125.13)*CL*330).toFixed(1),+(IY+30+(24.95-la)*330).toFixed(1)];
+ const mc=isl(),[B0,B1,BS]=mc.bounds;const IX=338,IY=462,IW=212,IH=122,ip=([lo,la])=>[+(IX+14+(lo-B0)*CL*BS).toFixed(1),+(IY+14+(B1-la)*BS).toFixed(1)];
  const MIY=[[125.25,24.86],[125.29,24.925],[125.35,24.885],[125.42,24.785],[125.47,24.73],[125.40,24.715],[125.30,24.725],[125.25,24.78]],IRA=[[125.17,24.84],[125.23,24.85],[125.24,24.81],[125.18,24.80]];
- const mc=CITIES.find(c=>c.id==='miyako'),[mx,my]=ip(mc.ll),mit=allItems('miyako').filter(isPlan);
- const inset=`<rect x="${IX}" y="${IY}" width="${IW}" height="${IH}" rx="12" fill="#dfe8f5" stroke="#9aa6c4" stroke-width="2" stroke-dasharray="6 4"/><text x="${IX+IW-10}" y="${IY+IH-10}" text-anchor="end" font-size="12" fill="var(--mut)">Okinawa · a 1.800 km</text>`+[MIY,IRA].map(p=>`<path d="M${p.map(ip).join('L')}Z" fill="var(--land)" stroke="var(--line)" stroke-width="1.5"/>`).join('')+`<g class="city" tabindex="0" role="link" aria-label="Abrir Isla de Miyako" data-id="miyako"><circle class="halo" cx="${mx}" cy="${my}" r="16" fill="var(--ver)" opacity=".18"/><circle cx="${mx}" cy="${my}" r="8" fill="var(--ver)" stroke="var(--bg)" stroke-width="3"/><text x="${IX+112}" y="${IY+40}" font-size="18" font-weight="900" fill="var(--ink)">Isla de Miyako</text><text x="${IX+112}" y="${IY+58}" font-size="12" fill="var(--mut)">${fd(mc.from).slice(4)} – ${fd(mc.to).slice(4)} · ${mit.length} planes</text><text x="${IX+112}" y="${IY+74}" font-size="12" fill="var(--mut)">playa · ≈ 26 °C</text></g>`;
+ const OKI=[[127.65,26.08],[127.72,26.10],[127.80,26.25],[127.88,26.40],[128.00,26.55],[128.20,26.75],[128.30,26.87],[128.25,26.89],[128.10,26.73],[127.95,26.71],[127.87,26.61],[127.78,26.45],[127.70,26.30],[127.66,26.15]];
+ const [mx,my]=ip(mc.ll),mit=allItems(mc.id).filter(isPlan);
+ const inset=`<rect x="${IX}" y="${IY}" width="${IW}" height="${IH}" rx="12" fill="#dfe8f5" stroke="#9aa6c4" stroke-width="2" stroke-dasharray="6 4"/><text x="${IX+IW-10}" y="${IY+16}" text-anchor="end" font-size="11" fill="var(--mut)">${mc.id==='miyako'?'Okinawa · a 1.500 km de Osaka':'a 1.200 km de Osaka'}</text>`+(mc.id==='miyako'?[MIY,IRA]:[OKI]).map(p=>`<path d="M${p.map(ip).join('L')}Z" fill="var(--land)" stroke="var(--line)" stroke-width="1.5"/>`).join('')+`<g class="city" tabindex="0" role="link" aria-label="Abrir ${mc.name}" data-id="${mc.id}"><circle class="halo" cx="${mx}" cy="${my}" r="16" fill="var(--ver)" opacity=".18"/><circle cx="${mx}" cy="${my}" r="8" fill="var(--ver)" stroke="var(--bg)" stroke-width="3"/><text x="${IX+104}" y="${IY+44}" font-size="18" font-weight="900" fill="var(--ink)">${mc.name}</text><text x="${IX+104}" y="${IY+61}" font-size="12" fill="var(--mut)">${fd(mc.from).slice(4)} – ${fd(mc.to).slice(4)} · ${mit.length} planes</text><text x="${IX+104}" y="${IY+76}" font-size="12" fill="var(--mut)">playa · ≈ 26 °C</text></g>`;
  const land=ISL.map(p=>`<path d="M${p.map(P).join('L')}Z" fill="var(--land)" stroke="var(--line)" stroke-width="1.5" stroke-linejoin="round"/>`).join('')+`<path d="M${BIWA.map(P).join('L')}Z" fill="var(--sea)"/>`;
  const [kx,ky]=P(C.kioto),[tx0,ty0]=P(C.tokio);
- const [ox1,oy1]=P(C.osaka);const dom=`<path d="M${ox1+6} ${oy1+10}Q${ox1+50} ${oy1+120} ${mx-10} ${my+4}" fill="none" stroke="var(--ver)" stroke-width="3" stroke-dasharray="9 7"/><path d="M${mx+10} ${my+8}Q${IX+IW+40} ${IY+IH+20} ${tx0-4} ${ty0+10}" fill="none" stroke="var(--ver)" stroke-width="3" stroke-dasharray="9 7"/>`;
+ const [ox1,oy1]=P(C.osaka);const dom=`<path d="M${ox1+6} ${oy1+10}Q${ox1+50} ${oy1+120} ${mx-10} ${my+4}" fill="none" stroke="var(--ver)" stroke-width="3" stroke-dasharray="9 7"/><path d="M${mx+10} ${my+8}Q${IX+IW+110} ${IY+IH+40} ${tx0-4} ${ty0+10}" fill="none" stroke="var(--ver)" stroke-width="3" stroke-dasharray="9 7"/>`;
  const r=routes.map(([k,a,b,bd])=>`<path d="${curve(a,b,bd)}" fill="none" stroke="${blue}" stroke-width="${k==='t'?4:3.5}" stroke-linecap="round"${k==='b'?' stroke-dasharray="1 7"':''}/>`).join('');
  const [tx,ty]=P(C.tokio),[ox,oy]=P(C.osaka);
  const TD=tripDates(),r1=(S.route||1)===1,lt=r1?'a Madrid · '+sh(TD.b):'desde Madrid · '+sh(TD.a),lo=r1?'desde Madrid · '+sh(TD.a):'a Madrid · '+sh(TD.b);
  const intl=`<path d="M${tx+60} ${ty+150}Q${tx+70} ${ty+50} ${tx+6} ${ty+8}" fill="none" stroke="var(--ver)" stroke-width="3" stroke-dasharray="9 7"/><text x="${tx+40}" y="${ty+172}" font-size="15" font-weight="700" fill="var(--ver)" text-anchor="middle">${lt}</text>
   <path d="M${ox-4} ${oy+10}Q${ox-10} ${oy+60} ${ox+40} ${oy+105}" fill="none" stroke="var(--ver)" stroke-width="3" stroke-dasharray="9 7"/><text x="${ox+44}" y="${oy+126}" font-size="15" font-weight="700" fill="var(--ver)" text-anchor="middle">${lo}</text>`;
  const ex=EXC.map(([n,lo,la,an])=>{const [x,y]=P([lo,la]);return `<circle cx="${x}" cy="${y}" r="5" fill="var(--bg)" stroke="var(--mut)" stroke-width="2"/><text x="${x+(an==='end'?-10:10)}" y="${y+5}" font-size="14" fill="var(--mut)" text-anchor="${an}" paint-order="stroke" stroke="var(--sea)" stroke-width="4">${n}</text>`}).join('');
- const cs=CITIES.filter(c=>!c.inset).map(c=>{const [x,y]=P(c.ll);const it=allItems(c.id).filter(isPlan);const n=it.length,g=it.filter(i=>i.src.length>1).length;const [lx,ly]=c.lab;const an=c.anchor||'start';
+ const cs=VC().filter(c=>!c.inset).map(c=>{const [x,y]=P(c.ll);const it=allItems(c.id).filter(isPlan);const n=it.length,g=it.filter(i=>i.src.length>1).length;const [lx,ly]=c.lab;const an=c.anchor||'start';
   const dates=c.from===c.to?fd(c.from).slice(4)+' · de paso':fd(c.from).slice(4)+' – '+fd(c.to).slice(4);
   return `<g class="city" tabindex="0" role="link" aria-label="Abrir ${c.name}" data-id="${c.id}"><circle class="halo" cx="${x}" cy="${y}" r="18" fill="var(--ver)" opacity=".18"/><circle cx="${x}" cy="${y}" r="9" fill="var(--ver)" stroke="var(--bg)" stroke-width="3"/>
   <text x="${x+lx}" y="${y+ly}" text-anchor="${an}" font-size="22" font-weight="900" fill="var(--ink)" paint-order="stroke" stroke="var(--sea)" stroke-width="5">${c.name}</text>
   <text x="${x+lx}" y="${y+ly+18}" text-anchor="${an}" font-size="13" fill="var(--mut)" paint-order="stroke" stroke="var(--sea)" stroke-width="4">${dates} · ${n} planes${g?` · <tspan fill="var(--goldink)" font-weight="700">${g} repetidos</tspan>`:''}</text></g>`}).join('');
  svg.innerHTML=`<text x="${W-20}" y="${Hh-24}" text-anchor="end" font-size="70" font-weight="900" fill="var(--line)">日本</text>`+land+r+intl+ex+cs+inset+dom;
  svg.querySelectorAll('.city').forEach(g=>{const go=()=>location.hash=g.dataset.id;g.onclick=go;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
- const plans=CITIES.flatMap(c=>allItems(c.id).filter(isPlan));
+ const plans=VC().flatMap(c=>allItems(c.id).filter(isPlan));
  const gold=plans.filter(i=>i.src.length>1).length;
  $('kpis').innerHTML=`<div class="kpi"><b>${plans.length}</b><span>planes · ${nightsOf(S.route||1)??16} noches en Japón</span></div><div class="kpi gd"><b>${gold}</b><span>recomendados por varios</span></div><div class="kpi red"><b>${eur(flightsTotal()*S.pax)}</b><span>vuelos para ${S.pax} · ${yenTxt(flightsTotal()*S.pax)}</span></div>`;
  $('srcs').innerHTML='Ideas de: '+Object.keys(SRC).map(k=>`<span><span class="src ${k}">${SRC[k][0]}</span>${SRC[k][1]}</span>`).join('')+'<span><span class="gbadge">Repetido</span>lo recomienda más de uno</span><span><span class="ubadge">Solo uno</span>lo hizo una sola persona</span>';
- const mv={osaka:['tren','Tren a Kioto · vie 22 oct'],kioto:['vuelo','Vuelo a la isla de Miyako · '+fdSel('osaMMY')],miyako:['vuelo','Vuelo a Tokio · '+fdSel('mmyTYO')]};
+ const IL=domLegs(),mv={osaka:['tren','Tren a Kioto · vie 22 oct'],kioto:['vuelo','Vuelo a '+isl().name+' · '+fdSel(IL[0].id)],[S.island]:['vuelo','Vuelo a Tokio · '+fdSel(IL[1].id)]};
  const li=i=>`<li class="${i.src.length>1?'g':i.src.length===1?'u':''}"><span>${esc(i.txt)}${i.src.length?` <small>· ${i.src.length>1?srcTxt(i.src):'solo '+srcTxt(i.src)}</small>`:''}</span></li>`;
- $('stops').innerHTML=`<li class="move"><span class="tag">vuelo</span>${legTxt(0)}</li>`+CITIES.map(c=>{const st=S.cities[c.id];const it=st.days.flatMap(d=>d.items).filter(isPlan);
+ $('stops').innerHTML=`<li class="move"><span class="tag">vuelo</span>${legTxt(0)}</li>`+VC().map(c=>{const st=S.cities[c.id];const it=st.days.flatMap(d=>d.items).filter(isPlan);
   return `<li class="stop"><div class="hd"><a href="#${c.id}">${c.name} <span class="note">${c.jp}</span></a><span class="dt">${c.from===c.to?fd(c.from)+' · de paso':fd(c.from)+' – '+fd(c.to)}</span></div><ul>${it.map(li).join('')||'<li>Sin planes todavía</li>'}</ul>${st.ideas.length?`<p class="note" style="margin:6px 0 0">${st.ideas.length} ${st.ideas.length>1?'ideas':'idea'} sin día asignado</p>`:''}</li>`+(mv[c.id]?`<li class="move"><span class="tag${mv[c.id][0]==='tren'?' tr':''}">${mv[c.id][0]}</span>${mv[c.id][1]}</li>`:'')}).join('')+`<li class="move"><span class="tag">vuelo</span>${legTxt(1)}</li>`+(S.route===2?`<li class="move">Has elegido la ruta 2 (llegar a Tokio): el orden de ciudades se haría al revés.</li>`:'');
- $('extra').textContent='Cambio respecto a la versión anterior: hemos quitado Takayama, Shirakawago y Kanazawa (solo los hacía Blau) y cerramos con 3 días de playa en la isla de Miyako (Okinawa), como Cris.';
+ $('extra').textContent='Isla elegida: '+isl().name+'. Puedes cambiarla entre Miyako y Okinawa (Naha) en Vuelos. Hemos quitado Takayama, Shirakawago y Kanazawa (solo los hacía Blau) para cerrar con 3 días de playa.';
 }
 function fdSel(id){const l=LEGS.find(x=>x.id===id),c=chosen(l);return c?fd(c.d)+' '+c.o[3]+' · '+c.o[1]:'sin elegir'}
 function legTxt(k){const l=legsOf(S.route)[k];return `<b>${l.name}</b> ${fdSel(l.id)}`}
@@ -446,7 +476,7 @@ function renderPlanes(){
   <dl class="k"><dt>Ruta</dt><dd>${p.route.map(([c,n])=>`${PNAME[c]} (${n})`).join(' → ')}</dd><dt>Llegada</dt><dd>${p.inn}</dd><dt>Salida</dt><dd>${p.out}</dd><dt>Además</dt><dd>${p.extra}</dd><dt>Hoteles</dt><dd>${p.hotels}</dd><dt>Cómo</dt><dd>${p.how}</dd></dl></div>`}).join('');
  const cities=['osaka','nara','kioto','kanazawa','takayama','hakone','tokio','miyako'];
  const nOf=(p,c)=>p.route.filter(x=>x[0]===c).reduce((s,x)=>s+x[1],0);
- const mine=Object.fromEntries(CITIES.map(c=>[c.id,Math.round((dt(c.to)-dt(c.from))/864e5)]));const mineT=Object.values(mine).reduce((a,b)=>a+b,0);
+ const mine=Object.fromEntries(VC().map(c=>[c.id,Math.round((dt(c.to)-dt(c.from))/864e5)]));const mineT=Object.values(mine).reduce((a,b)=>a+b,0);
  $('ntab').innerHTML=`<thead><tr><th>Sitio</th>${PLANS.map(p=>`<th style="text-align:center">${SRC[p.k][0]}</th>`).join('')}<th style="text-align:center">Vuestro plan</th></tr></thead><tbody>${cities.map(c=>{const v=PLANS.map(p=>nOf(p,c));const cnt=v.filter(Boolean).length;return `<tr><td class="name"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${PCOL[c]};margin-right:6px"></span>${PNAME[c]}${cnt===1?' <span class="ubadge">Solo uno</span>':cnt>1?' <span class="gbadge">'+cnt+' de 3</span>':''}</td>${v.map(n=>`<td class="c">${n||'–'}</td>`).join('')}<td class="c">${mine[c]||'–'}</td></tr>`}).join('')}</tbody><tfoot><tr><td>Total noches</td>${PLANS.map(p=>`<td class="c">${p.nights}</td>`).join('')}<td class="c">${mineT}</td></tr></tfoot>`;
  $('places').innerHTML=PLACES.map(([city,list])=>`<div><h3>${city}</h3>${list.map(([n,s])=>{const ks=s.split('');return `<div class="pl ${ks.length>1?'g':'u'}"><span>${esc(n)}</span><span>${ks.map(k=>`<span class="src ${k}">${SRC[k][0]}</span>`).join('')}</span></div>`}).join('')}</div>`).join('');
 }
@@ -454,7 +484,7 @@ function renderPlanes(){
 const sh=d=>{const x=dt(d);return x.getDate()+' '+MON[x.getMonth()]};
 function tripDates(){const [i,v]=legsOf(S.route||1);const ci=chosen(i),cv=chosen(v);return {a:ci?ci.d:i.plan,b:cv?cv.d:v.plan}}
 function renderHeader(){const {a,b}=tripDates();$('hdates').textContent=`${sh(a)} – ${sh(b)} ${b.slice(0,4)}`;
- $('hroute').textContent=(S.route||1)===1?'Madrid → Osaka · Nara · Kioto · isla de Miyako · Tokio · Fuji → Madrid':'Madrid → Tokio · Fuji · isla de Miyako · Kioto · Nara · Osaka → Madrid';
+ const IN=isl().short;$('hroute').textContent=(S.route||1)===1?`Madrid → Osaka · Nara · Kioto · ${IN} · Tokio · Fuji → Madrid`:`Madrid → Tokio · Fuji · ${IN} · Kioto · Nara · Osaka → Madrid`;
  document.title=`Viaje a Japón · ${sh(a)} – ${sh(b)} ${b.slice(0,4)}`}
 /* ---------- convertidor euro ⇄ yen ---------- */
 let fxLast='e';
@@ -463,8 +493,18 @@ function renderFx(){const r=rate();const e=$('fxe'),y=$('fxy');if(!e||!y)return;
 $('fxe').addEventListener('input',()=>{fxLast='e';renderFx()});$('fxy').addEventListener('input',()=>{fxLast='y';renderFx()});$('fxf').addEventListener('submit',e=>e.preventDefault());
 
 /* ---------- vuelos ---------- */
+function bestOn(l,d){const os=(daysOf(l)[d]||[]);let b=null;for(const o of os)if(!b||o[0]<b[0])b=o;return b}
+function renderIsles(){
+ const ids=['miyako','okinawa'];
+ $('isles').innerHTML=`<h3>Isla para los días de playa <span class="note">· siempre volviendo a Tokio</span></h3><div class="isles">${ids.map(id=>{const c=CITIES.find(x=>x.id===id),[lo,lb]=domLegs(id);const on=S.island===id;
+  const any=Object.keys(daysOf(lo)).length&&Object.keys(daysOf(lb)).length;
+  let best=Infinity;const cells={};for(const a of ISL_DAYS.out)for(const b of ISL_DAYS.back){const x=bestOn(lo,a),y=bestOn(lb,b);if(x&&y){cells[a+b]=x[0]+y[0];best=Math.min(best,x[0]+y[0])}}
+  const sa=S.sel[lo.id]||[],sb=S.sel[lb.id]||[];
+  const tbl=`<table><thead><tr><th>Salida de Osaka ↓ · vuelta a Tokio →</th>${ISL_DAYS.back.map(b=>`<th>${fd(b)}</th>`).join('')}</tr></thead><tbody>${ISL_DAYS.out.map(a=>`<tr><th>${fd(a)}</th>${ISL_DAYS.back.map(b=>{const n=Math.round((dt(b)-dt(a))/864e5),v=cells[a+b];const pr=on&&sa[0]===a&&sb[0]===b;return `<td><button type="button" data-isle="${id}" data-a="${a}" data-b="${b}" class="${v===best?'best':''}" aria-pressed="${pr}"><b>${n} noches</b>${v!=null?eur(v):'sin datos'}</button></td>`}).join('')}</tr>`).join('')}</tbody></table>`;
+  return `<div class="isle" data-on="${on?1:0}"><div class="ih"><b>${c.name}</b><button class="btn${on?'':' sec'}" type="button" data-pick="${id}">${on?'Elegida':'Elegir esta isla'}</button></div><span class="note">${id==='miyako'?'Playas espectaculares y tranquilidad; casi todos los vuelos desde Osaka hacen escala en Naha.':'Más vuelos directos y más que ver: castillo de Shuri, acuario Churaumi y calle Kokusai.'}</span>${any?tbl+`<p class="note" style="margin:6px 0 0">Precio por persona de los dos vuelos internos más baratos. En verde, la combinación más barata. Pulsa una casilla para elegir esos días.</p>`:`<p class="note" style="margin:8px 0 0"><b>Precios pendientes:</b> los vuelos Osaka → Naha y Naha → Tokio se cargan en la próxima actualización diaria. Mientras, puedes mirarlos en <a class="gf" style="min-height:0" href="${gfUrl(lo,'2027-10-26')}" target="_blank" rel="noopener">Google Flights ↗</a>.</p>`}</div>`}).join('')}</div><p class="note" style="margin:-8px 0 18px">Los planes de la isla, de Kioto y de Tokio están pensados para ir del 26 al 29; si cambias los días, ajusta los planes en cada ciudad.</p>`;
+}
 function renderFlights(){
- const R=S.route||1;
+ const R=S.route||1;renderIsles();
  $('routes').innerHTML=[1,2].map(r=>{const t=routeTotal(r),n=nightsOf(r),ch=cheapest(r);return `<button class="rt" type="button" data-route="${r}" aria-pressed="${r===R}"><b>${ROUTES[r].name}</b><span>${ROUTES[r].sub}</span><strong>${eur(t)} <span>por persona${n!=null?` · <span class="nights">${n} noches en Japón</span>`:''}</span></strong><span>Ida y vuelta internacional más barata: ${eur(ch.t)} (${ch.bi?fd(ch.bi.d):''} y ${ch.bv?fd(ch.bv.d):''})</span></button>`}).join('');
  let tot=0;
  const SL=R===1?[legsOf(R)[0],...domLegs(),legsOf(R)[1]]:legsOf(R);
@@ -476,7 +516,8 @@ function renderFlights(){
  $('pax').value=S.pax;$('paxnote').textContent=`Total vuelos para ${S.pax}: ${eur(tot*S.pax)} · ${yenTxt(tot*S.pax)}`;
  const upd=new Date(FL.updated);
  $('legs').innerHTML=`<p class="note" style="margin:0 0 4px">Precios de Google Flights actualizados el ${upd.getDate()} ${MON[upd.getMonth()]} ${upd.getFullYear()} a las ${upd.getHours()}:${String(upd.getMinutes()).padStart(2,'0')}. La app busca precios nuevos la primera vez que la abres cada día. Yenes al cambio de ${rate().toLocaleString('es-ES')} ¥ por euro.</p>`+SL.map(l=>{
-  const DD=daysOf(l),d=S.day[l.id]||l.plan,opts=DD[d]||[],max=Math.max(...Object.values(DD).flat().map(o=>o[4]));
+  const DD=daysOf(l),d=S.day[l.id]||l.plan,opts=DD[d]||[],max=Math.max(1,...Object.values(DD).flat().map(o=>o[4]));
+  if(!Object.keys(DD).length)return `<div class="leg"><div class="lh"><h3>${l.name} <span class="tag">vuelo interno</span></h3><a class="gf" href="${gfUrl(l,l.plan)}" target="_blank" rel="noopener">Ver el ${fd(l.plan)} en Google Flights ↗</a></div><p class="note">Precios pendientes: se cargan en la próxima actualización diaria de vuelos.</p></div>`;
   const pm=(FL.prevMin||{})[l.id]||{};
   const days=Object.keys(DD).sort().map(k=>{const mn=Math.min(...DD[k].map(o=>o[0]));const df=pm[k]?mn-pm[k]:0;return `<button class="day${k===l.plan?' plan':''}" data-leg="${l.id}" data-day="${k}" aria-pressed="${k===d}"><b>${fd(k)}</b><span>desde ${eur(mn)}${df?` <em class="${df<0?'dn':'up'}">${df<0?'↓':'↑'}${Math.abs(df)} €</em>`:''}</span></button>`}).join('');
   const sel=S.sel[l.id]||[];const all=!!(S.more&&S.more[l.id]);
@@ -484,7 +525,7 @@ function renderFlights(){
    return `<button class="opt" data-leg="${l.id}" data-k="${esc(okey(o))}" aria-pressed="${on}"><span class="t">${o[3]} → ${a.t}${a.plus?' <small>+'+a.plus+' día'+(a.plus>1?'s':'')+'</small>':''}</span><span class="pr">${eur(o[0])}<span class="yen">${yenTxt(o[0])}</span></span><span class="a">${esc(o[1])} · ${o[2]===0?'directo':o[2]+' escala'+(o[2]>1?'s':'')} · ${durTxt(o[4])}${o[5]?' · '+o[5]:''}</span><span class="bar" aria-hidden="true"><i style="width:${(o[4]/max*100).toFixed(1)}%"></i></span></button>`}).join('');
   const more=opts.length>8?`<button class="addb" type="button" data-more="${l.id}">${all?'Ver solo los 8 más baratos':'Ver los '+opts.length+' vuelos de este día'}</button>`:'';
   const lost=sel[0]&&!chosen(l)?`<p style="color:var(--ver);font-size:14px;margin:0 0 8px">El vuelo que tenías elegido (${esc(String(sel[1]).replace('|',' · '))}, ${fd(sel[0])}) ya no aparece en Google Flights. Elige otro.</p>`:'';
-  const tip={osaMMY:' Desde Itami (ITM) hay vuelos con escala en Naha; desde Kansai (KIX), JTA directo a las 7:40.',mmyTYO:' ANA y JAL vuelan directos a Haneda en unas 2 h 40 min.',ida:' Iberia es el único directo; vuela lunes, jueves, viernes y sábado.',vuelta:' No hay vuelo directo de Osaka a Madrid: todas las opciones tienen escala.',idaOSA:' No hay vuelo directo de Madrid a Osaka; ITM es el aeropuerto de Itami, más céntrico que Kansai (KIX).',vueltaTYO:' El directo de Iberia sale de Narita a las 22:10 los martes, viernes, sábados y domingos.'}[l.id];
+  const tip={osaOKA:' Hay vuelos directos desde Kansai e Itami.',okaTYO:' Muchos vuelos directos a Haneda y Narita.',osaMMY:' Desde Itami (ITM) hay vuelos con escala en Naha; desde Kansai (KIX), JTA directo a las 7:40.',mmyTYO:' ANA y JAL vuelan directos a Haneda en unas 2 h 40 min.',ida:' Iberia es el único directo; vuela lunes, jueves, viernes y sábado.',vuelta:' No hay vuelo directo de Osaka a Madrid: todas las opciones tienen escala.',idaOSA:' No hay vuelo directo de Madrid a Osaka; ITM es el aeropuerto de Itami, más céntrico que Kansai (KIX).',vueltaTYO:' El directo de Iberia sale de Narita a las 22:10 los martes, viernes, sábados y domingos.'}[l.id];
   return `<div class="leg"><div class="lh"><h3>${l.name}${l.dom?' <span class="tag">vuelo interno</span>':''}</h3><a class="gf" href="${gfUrl(l,d)}" target="_blank" rel="noopener">Ver el ${fd(d)} en Google Flights ↗</a></div>${lost}<div class="days">${days}</div><div class="opts">${os}</div>${more}<p class="note">${opts.length} vuelos este día, del más barato al más caro. La barra indica la duración total.${tip}</p></div>`}).join('');
  $('trains').innerHTML=TRAINS.map(t=>`<div><b>${t[0]}</b><br>${t[1]} · ${t[2]}<br><span class="note">${t[3]} · ${t[3].replace(/[^\d]/g,'')?yenTxt(+t[3].replace(/[^\d]/g,'')):''}</span></div>`).join('');
 }
@@ -514,7 +555,7 @@ function row(c,it,key,idx,len,num,col){
 }
 function renderCity(c){
  const st=S.cities[c.id];
- $('ctabs').innerHTML=CITIES.map(x=>`<a href="#${x.id}"${x===c?' aria-current="page"':''}>${x.name}</a>`).join('');
+ $('ctabs').innerHTML=VC().map(x=>`<a href="#${x.id}"${x===c?' aria-current="page"':''}>${x.name}</a>`).join('');
  $('cname').innerHTML=`${c.name} <span class="note" style="font-size:20px">${c.jp}</span>`;
  const nights=Math.round((dt(c.to)-dt(c.from))/864e5);
  $('cdates').textContent=nights?`${fd(c.from)} – ${fd(c.to)} · ${nights} ${nights===1?'noche':'noches'}`:`${fd(c.from)} · de paso, sin dormir`;
@@ -559,6 +600,8 @@ function drawCity(c,pts){
 document.addEventListener('click',e=>{
  const fb=e.target.closest('.day,.opt');
  if(fb){const id=fb.dataset.leg;if(fb.classList.contains('day'))S.day[id]=fb.dataset.day;else S.sel[id]=[S.day[id]||LEGS.find(l=>l.id===id).plan,fb.dataset.k];commit();return}
+ const pk=e.target.closest('[data-pick]');if(pk){S.island=pk.dataset.pick;commit();return}
+ const ib=e.target.closest('[data-isle]');if(ib){const id=ib.dataset.isle,[lo,lb]=domLegs(id);S.island=id;const x=bestOn(lo,ib.dataset.a),y=bestOn(lb,ib.dataset.b);S.day[lo.id]=ib.dataset.a;S.day[lb.id]=ib.dataset.b;if(x)S.sel[lo.id]=[ib.dataset.a,okey(x)];if(y)S.sel[lb.id]=[ib.dataset.b,okey(y)];commit();return}
  const rb=e.target.closest('[data-route]');if(rb){S.route=+rb.dataset.route;commit();return}
  const mb=e.target.closest('[data-more]');if(mb){S.more=S.more||{};S.more[mb.dataset.more]=!S.more[mb.dataset.more];commit();return}
  const b=e.target.closest('[data-act]');if(!b)return;
