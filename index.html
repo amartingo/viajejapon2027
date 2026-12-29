@@ -3,16 +3,17 @@
 <head data-k>
 <meta charset="utf-8" data-k>
 <meta name="viewport" content="width=device-width, initial-scale=1" data-k>
+<meta name="color-scheme" content="light only" data-k>
 <title data-k>Viaje a Japón 2027</title>
 <meta name="claude:search" content="Planificador de un viaje de quince días por Japón en octubre de 2027: Tokio, monte Fuji, Takayama, Shirakawago, Kanazawa, Kioto, Nara y Osaka. Mapa del país con rutas, mapa de cada ciudad con planes por día que se pueden editar, mover o quitar, y sección de vuelos para comparar precios por día. Los sitios que se repiten en varias recomendaciones salen en dorado." data-k>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet" data-k>
 <style data-k>
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0e1424);--ink:light-dark(#15192b,#eef0f6);--mut:light-dark(#5b6178,#a3a9bf);
---ai:light-dark(#1d2b53,#1a2547);--ai2:light-dark(#eef1f8,#18213a);--line:light-dark(#dfe3ee,#2a3452);
---ver:#d7381e;--ver2:light-dark(#fdeae6,#3a1c19);--land:light-dark(#f3efe6,#26304f);--sea:light-dark(#e6edf7,#0e1424);
---card:light-dark(#ffffff,#141b30);--gold:#c99a1e;--gold2:light-dark(#fbf3d9,#33290f);--goldink:light-dark(#8a6508,#e8c25a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;
+--bg:#ffffff;--ink:#15192b;--mut:#5b6178;
+--ai:#1d2b53;--ai2:#eef1f8;--line:#dfe3ee;
+--ver:#d7381e;--ver2:#fdeae6;--land:#f3efe6;--sea:#e6edf7;
+--card:#ffffff;--gold:#c99a1e;--gold2:#fbf3d9;--goldink:#8a6508}
+:root,:root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}
@@ -59,7 +60,7 @@ h3{font-size:19px;margin:0 0 8px;line-height:1.25}
 .move{font-size:13px;color:var(--mut);padding:2px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .move b{color:var(--ink);font-weight:700}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--ver2);color:var(--ver)}
-.tag.tr{background:var(--ai2);color:light-dark(#1d2b53,#a9b8ea)}
+.tag.tr{background:var(--ai2);color:#1d2b53}
 .src{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;border:1.5px solid var(--line);color:var(--mut);margin-right:4px;white-space:nowrap}
 .src.A{border-color:#6c8fd6}.src.B{border-color:#4aa57c}.src.C{border-color:#c46ea0}
 .gbadge{display:inline-block;font-size:11px;font-weight:900;padding:1px 8px;border-radius:99px;background:var(--gold);color:#fff;margin-right:4px}
@@ -77,6 +78,7 @@ h3{font-size:19px;margin:0 0 8px;line-height:1.25}
 .day{flex:none;scroll-snap-align:start;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;min-width:92px;text-align:left;min-height:44px}
 .day b{display:block;font-size:17px}.day span{font-size:12px;color:var(--mut)}
 .day[aria-pressed=true]{background:var(--ai);color:#fff;border-color:var(--ai)}.day[aria-pressed=true] span{color:#c9d0e6}
+.day em{font-style:normal;font-weight:700}.day em.dn{color:#1f8a4c}.day em.up{color:var(--ver)}.day[aria-pressed=true] em.dn{color:#8ff0b5}.day[aria-pressed=true] em.up{color:#ffb4a6}
 .day.plan{box-shadow:inset 0 -3px 0 var(--ver)}
 .opts{display:grid;gap:8px}
 .opt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px}
@@ -149,7 +151,7 @@ h3{font-size:19px;margin:0 0 8px;line-height:1.25}
  <section class="view" id="v-inicio">
   <div class="home">
    <div class="mapbox"><svg id="jmap" role="img" aria-label="Mapa del centro de Japón con las ciudades del viaje y las rutas"></svg>
-    <div class="legend"><span><i style="border-color:light-dark(#1d2b53,#8ea2e0)"></i>Tren</span><span><i style="border-color:light-dark(#1d2b53,#8ea2e0);border-top-style:dotted"></i>Autobús</span><span><i style="border-color:var(--ver);border-top-style:dashed"></i>Vuelo</span><span>Pulsa una ciudad para abrir su mapa</span></div>
+    <div class="legend"><span><i style="border-color:#1d2b53"></i>Tren</span><span><i style="border-color:#1d2b53;border-top-style:dotted"></i>Autobús</span><span><i style="border-color:var(--ver);border-top-style:dashed"></i>Vuelo</span><span>Pulsa una ciudad para abrir su mapa</span></div>
    </div>
    <div>
     <div class="kpis" id="kpis"></div>
@@ -242,32 +244,26 @@ osaka:{days:[
  D('2027-10-31','Tren y Osaka de noche',[['10:00','Tren Kioto → Osaka, 30 min',34.9858,135.7588,'',1],['12:00','Edificio Umeda Sky y mirador Kuchu-Teien',34.7053,135.4906,'BC'],['15:00','Shinsaibashi, la gran galería comercial',34.6748,135.5012,'AC'],['16:30','Amerika-mura',34.6725,135.4980,'BC'],['18:00','Templo Hozen-ji',34.6683,135.5030,'C'],['19:00','Dotonbori de noche y el cartel de Glico',34.6687,135.5013,'ABC'],['21:00','Cena en Namba',34.6650,135.5010,'B']]),
  D('2027-11-01','Excursión a Nara',[['9:00','Parque de Nara y sus ciervos',34.6851,135.8430,'ABC',1],['10:00','Templo Todai-ji',34.6890,135.8398,'BC',1],['11:30','Templo Kofuku-ji',34.6830,135.8318,'BC',1],['12:30','Comida en la casa de té Mizuya Chaya',34.6869,135.8462,'C',1],['14:00','Santuario Kasuga Taisha',34.6812,135.8484,'BC',1],['16:00','Calles Konishi Sakura-dori y Higashimuki, mochis de Nakatanido',34.6823,135.8278,'C',1]]),
  D('2027-11-02','Castillo y sur de Osaka',[['9:00','Castillo de Osaka',34.6873,135.5262,'ABC',0,'Comprar la entrada antes: hay colas'],['12:30','Comida coreana en Tsuruhashi',34.6658,135.5300,'B'],['14:30','Tennoji y mirador de Abeno Harukas',34.6463,135.5133,'B'],['16:30','Shinsekai y torre Tsutenkaku',34.6525,135.5063,'BC'],['18:00','Galería Doguyasuji, utensilios de cocina',34.6640,135.5045,'A']]),
- D('2027-11-03','Vuelta',[['8:00','Mercado Kuromon',34.6655,135.5065,'A',0,'Puestos de fugu (pez globo)'],['10:30','Tren al aeropuerto de Kansai para el vuelo de las 13:10',34.432,135.2304,'',1]])],
+ D('2027-11-03','Vuelta',[['8:00','Mercado Kuromon',34.6655,135.5065,'A',0,'Puestos de fugu (pez globo)'],['12:30','Tren al aeropuerto de Kansai para el vuelo de la tarde',34.432,135.2304,'',1]])],
  ideas:[['','Universal Studios y Super Nintendo World',34.6654,135.4323,'B'],['','Santuario Sumiyoshi Taisha',34.6125,135.4930,'B']]}
 };
 let uid=0;
 const mk=a=>({id:'p'+(++uid),t:a[0],txt:a[1],lat:a[2],lng:a[3],src:(a[4]||'').split('').filter(Boolean),x:a[5]?1:0,note:a[6]||''});
 function defaultState(){
  const c={};for(const k in DEF)c[k]={days:DEF[k].days.map(d=>({date:d.date,title:d.title,items:d.items.map(mk)})),ideas:DEF[k].ideas.map(mk)};
- return {rev:0,pax:2,sel:{ida:['2027-10-18',5],vuelta:['2027-11-03',1]},day:{ida:'2027-10-18',vuelta:'2027-11-03'},cities:c,uid};
+ return {rev:0,pax:2,sel:{ida:['2027-10-18','21:20|Iberia'],vuelta:['2027-11-03','15:40|China Southern']},day:{ida:'2027-10-18',vuelta:'2027-11-03'},cities:c,uid};
 }
 
 /* ---------- vuelos: Google Flights, 1 adulto, solo ida, 29/12/2026 ---------- */
-const H=(h,m=0)=>h*60+m;
+const FL0={"updated":"2026-12-29T18:00:00+01:00","legs":{"ida":{"2027-10-18":[[624,"Cathay Pacific",1,"23:55",1435,"NRT"],[634,"Turkish Airlines",1,"6:50",1760,"NRT"],[634,"Cathay Pacific",1,"23:55",1860,"HND"],[659,"China Southern",1,"10:30",2650,"NRT"],[691,"Qatar Airways",1,"9:05",1250,"NRT"],[691,"Qatar Airways",1,"15:45",1225,"NRT"],[691,"Iberia + Qatar Airways",1,"15:45",1225,"NRT"],[691,"Qatar Airways",1,"22:55",1080,"HND"],[727,"China Eastern",1,"11:05",1125,"NRT"],[732,"Air China",1,"12:55",1115,"HND"],[734,"Air Europa + Turkish Airlines",1,"9:10",1005,"NRT"],[1198,"Iberia",0,"21:20",855,"NRT"]],"2027-10-19":[[595,"Air China",1,"1:50",1960,"HND"],[624,"Cathay Pacific",1,"12:25",1095,"NRT"],[629,"Air China",1,"12:55",1295,"HND"],[649,"Air China",1,"12:55",1115,"HND"],[669,"Air China",1,"12:55",990,"HND"],[691,"Qatar Airways",1,"9:05",1250,"NRT"],[691,"Qatar Airways",1,"15:45",1225,"NRT"],[691,"Qatar Airways",1,"22:55",1080,"HND"],[734,"Air Europa + China Airlines",2,"7:00",1395,"NRT"],[770,"Etihad",1,"10:45",1140,"NRT"],[803,"Air Europa + Turkish Airlines",1,"9:10",1005,"NRT"],[1031,"Korean Air",1,"20:00",1005,"NRT"],[1662,"Lufthansa + ANA",1,"8:25",1005,"HND"],[1737,"ITA",1,"11:35",950,"HND"],[1743,"SWISS",1,"10:05",965,"NRT"]],"2027-10-20":[[602,"Air China",1,"1:50",1960,"HND"],[624,"Cathay Pacific",1,"12:25",1095,"NRT"],[634,"Turkish Airlines",1,"12:00",1460,"HND"],[637,"Air China",1,"12:55",1295,"HND"],[656,"Air China",1,"12:55",1115,"HND"],[659,"China Southern",1,"10:30",2650,"NRT"],[677,"Air China",1,"12:55",990,"HND"],[691,"Qatar Airways",1,"9:05",1250,"NRT"],[691,"Qatar Airways",1,"15:45",1225,"NRT"],[691,"Qatar Airways",1,"22:55",1080,"HND"],[730,"China Eastern",1,"11:05",1125,"NRT"],[803,"Air Europa + Turkish Airlines",1,"9:10",1005,"NRT"],[1737,"ITA",1,"11:35",950,"HND"],[1743,"SWISS",1,"10:05",965,"NRT"],[1757,"Lufthansa + ANA",1,"8:25",1005,"HND"]],"2027-10-21":[[624,"Cathay Pacific",1,"23:55",1435,"NRT"],[634,"Cathay Pacific",1,"23:55",1860,"HND"],[691,"Qatar Airways",1,"9:05",1250,"NRT"],[691,"Qatar Airways",1,"15:45",1225,"NRT"],[691,"Iberia + Qatar Airways",1,"15:45",1225,"NRT"],[703,"Turkish Airlines",1,"12:00",1450,"NRT"],[734,"Air Europa + Turkish Airlines",1,"9:10",1005,"NRT"],[737,"Qatar Airways",1,"22:55",1080,"HND"],[770,"Etihad",1,"10:45",1140,"NRT"],[819,"Emirates",1,"15:25",1150,"NRT"],[1198,"Iberia",0,"20:10",855,"NRT"]]},"vuelta":{"2027-11-01":[[517,"China Southern",1,"15:40",1460,"KIX"],[660,"Cathay Pacific",1,"18:05",1350,"KIX"],[723,"China Eastern",1,"14:20",1540,"KIX"],[899,"EVA Air + Lufthansa",2,"18:10",1900,"KIX"],[925,"Emirates",1,"23:10",1290,"KIX"],[926,"Qatar Airways",1,"17:55",1240,"KIX"],[940,"Korean Air",1,"19:45",1900,"KIX"],[983,"ANA + Turkish Airlines",2,"17:50",1475,"ITM"],[997,"Turkish Airlines",1,"22:45",1180,"KIX"],[1088,"Air France",1,"12:15",1130,"KIX"]],"2027-11-02":[[517,"China Southern",1,"15:40",2900,"KIX"],[660,"Cathay Pacific",1,"17:00",1415,"KIX"],[712,"China Eastern",1,"14:20",1540,"KIX"],[718,"Cathay Pacific",1,"18:05",1350,"KIX"],[846,"Shanghai Airlines + China Eastern",1,"19:00",1260,"KIX"],[925,"Emirates",1,"23:10",1290,"KIX"],[926,"Qatar Airways",1,"17:55",1240,"KIX"],[940,"Korean Air",1,"9:00",1105,"KIX"],[979,"ANA + LOT",2,"17:50",1730,"ITM"],[997,"Turkish Airlines",1,"22:45",1350,"KIX"],[1229,"KLM",1,"13:00",1115,"KIX"],[1239,"Turkish Airlines",1,"22:45",1180,"KIX"]],"2027-11-03":[[517,"China Southern",1,"15:40",1460,"KIX"],[862,"EVA Air + Lufthansa City Airlines",2,"12:55",1815,"KIX"],[895,"Turkish Airlines",1,"22:45",1350,"KIX"],[925,"Emirates",1,"23:10",1290,"KIX"],[940,"Korean Air",1,"19:45",1900,"KIX"],[979,"ANA + LOT",2,"17:50",1730,"ITM"],[1118,"Turkish Airlines",1,"22:45",1180,"KIX"],[1178,"Korean Air + Air Europa",2,"8:50",1270,"KIX"],[1219,"Korean Air + ITA",2,"10:30",1295,"KIX"],[1468,"Air France",1,"12:15",1130,"KIX"]],"2027-11-04":[[517,"China Southern",1,"15:40",2900,"KIX"],[660,"Cathay Pacific",1,"18:05",1350,"KIX"],[778,"Air China",2,"12:15",3365,"KIX"],[801,"Air China",2,"12:15",1630,"KIX"],[862,"EVA Air + Lufthansa",2,"18:10",3340,"KIX"],[873,"Emirates",1,"23:10",1290,"KIX"],[940,"Korean Air",1,"9:00",1105,"KIX"],[993,"Air China",1,"9:00",1170,"KIX"],[1088,"KLM",1,"13:00",1115,"KIX"],[1118,"Turkish Airlines",1,"22:45",1180,"KIX"]]}},"prevMin":{"ida":{"2027-10-18":624,"2027-10-19":615,"2027-10-20":601,"2027-10-21":594},"vuelta":{"2027-11-01":515,"2027-11-02":515,"2027-11-03":515,"2027-11-04":515}}};
+let FL=FL0;
+try{const c=JSON.parse(localStorage.getItem('jp27fl')||'null');if(c&&c.legs&&c.updated>FL0.updated)FL=c}catch(e){}
 const LEGS=[
- {id:'ida',name:'Madrid → Tokio',a:'Madrid',b:'Tokio',ga:'MAD',gb:'TYO',plan:'2027-10-18',tz:420,jp:'b',
-  days:{
-  '2027-10-18':[[624,'Cathay Pacific',1,'23:55',H(23,55),'NRT'],[634,'Turkish Airlines',1,'6:50',H(29,20),'NRT'],[659,'China Southern',1,'10:30',H(44,10),'NRT'],[691,'Qatar Airways',1,'9:05',H(20,50),'NRT'],[734,'Air Europa + Turkish',1,'9:10',H(16,45),'NRT'],[1198,'Iberia',0,'21:20',H(14,15),'NRT']],
-  '2027-10-19':[[615,'Air China',1,'1:50',H(32,40),'HND'],[624,'Cathay Pacific',1,'12:25',H(18,15),'NRT'],[680,'Air China',1,'12:55',H(18,35),'HND'],[691,'Qatar Airways',1,'9:05',H(20,50),'NRT']],
-  '2027-10-20':[[601,'Air China',1,'1:50',H(32,40),'HND'],[624,'Cathay Pacific',1,'12:25',H(18,15),'NRT'],[634,'Turkish Airlines',1,'12:00',H(24,20),''],[635,'Air China',1,'12:55',H(21,35),'HND']],
-  '2027-10-21':[[594,'Air China',1,'17:30',H(17),'HND'],[624,'Cathay Pacific',1,'23:55',H(23,55),'NRT'],[647,'Air China',1,'12:55',H(18,35),'HND'],[1198,'Iberia',0,'20:10',H(14,15),'NRT']]}},
- {id:'vuelta',name:'Osaka → Madrid',a:'Osaka',b:'Madrid',ga:'OSA',gb:'MAD',plan:'2027-11-03',tz:-480,jp:'a',
-  days:{
-  '2027-11-01':[[515,'China Southern',1,'15:40',H(24,20),'KIX'],[657,'Cathay Pacific',1,'18:05',H(22,30),'KIX'],[694,'Shanghai Airlines + China Eastern',1,'19:00',H(21),'KIX'],[922,'Emirates',1,'23:10',H(21,30),'KIX']],
-  '2027-11-02':[[515,'China Southern',1,'15:40',H(48,20),'KIX'],[657,'Cathay Pacific',1,'18:05',H(22,30),'KIX'],[714,'China Eastern',1,'14:20',H(25,40),'KIX']],
-  '2027-11-03':[[515,'China Southern',1,'15:40',H(24,20),'KIX'],[558,'China Eastern',1,'13:10',H(26,50),'KIX'],[564,'China Eastern',1,'14:20',H(25,40),'KIX'],[858,'EVA Air + Lufthansa',2,'12:55',H(30,15),'KIX']],
-  '2027-11-04':[[515,'China Southern',1,'15:40',H(48,20),'KIX'],[657,'Cathay Pacific',1,'18:05',H(22,30),'KIX'],[771,'Air China',2,'16:30',H(46,55),'KIX']]}}
+ {id:'ida',name:'Madrid → Tokio',a:'Madrid',b:'Tokio',ga:'MAD',gb:'TYO',plan:'2027-10-18',tz:420,jp:'b',def:['2027-10-18','21:20|Iberia']},
+ {id:'vuelta',name:'Osaka → Madrid',a:'Osaka',b:'Madrid',ga:'OSA',gb:'MAD',plan:'2027-11-03',tz:-480,jp:'a',def:['2027-11-03','15:40|China Southern']}
 ];
+const daysOf=l=>FL.legs[l.id]||{};
+const okey=o=>o[3]+'|'+o[1];
 const TRAINS=[['Narita → Tokio','mar 19 oct','Keisei Skyliner, 40 min','≈ 18 €'],['Tokio → Takayama','dom 24 oct','Shinkansen a Nagoya + Limited Express Hida, 4 h 30 min','≈ 105 €'],['Takayama → Shirakawago','lun 25 oct','Autobús Nohi, 50 min','≈ 17 €'],['Shirakawago → Kanazawa','lun 25 oct','Autobús, 1 h 15 min','≈ 16 €'],['Kanazawa → Kioto','mié 27 oct','Shinkansen a Tsuruga + Thunderbird, 2 h 10 min','≈ 45 €'],['Kioto → Osaka','dom 31 oct','JR Special Rapid, 30 min','≈ 4 €'],['Osaka → aeropuerto de Kansai','mié 3 nov','JR Haruka, 50 min','≈ 12 €']];
 
 /* ---------- estado: lo guardado en la página + borrador local ---------- */
@@ -276,6 +272,7 @@ const base=saved&&saved.cities?saved:defaultState();
 let S=JSON.parse(JSON.stringify(base));
 try{const d=JSON.parse(localStorage.getItem('jp27draft')||'null');if(d&&d.rev===base.rev&&d.state&&d.state.cities)S=d.state}catch(e){}
 uid=Math.max(uid,S.uid||0);
+LEGS.forEach(l=>{const v=S.sel&&S.sel[l.id];if(!v||typeof v[1]!=='string')S.sel[l.id]=l.def.slice()});
 let dirty=JSON.stringify(S)!==JSON.stringify(base);
 let ART=null;
 function commit(){S.uid=uid;dirty=JSON.stringify(S)!==JSON.stringify(base);try{dirty?localStorage.setItem('jp27draft',JSON.stringify({rev:base.rev,state:S})):localStorage.removeItem('jp27draft')}catch(e){}bar();render()}
@@ -297,7 +294,7 @@ const toMin=s=>{const [h,m]=s.split(':').map(Number);return h*60+m};
 const arr=(o,tz)=>{const t=toMin(o[3])+o[4]+tz;return {t:hm(t),plus:Math.floor(t/1440)}};
 const durTxt=m=>Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'');
 const gfUrl=(l,d)=>'https://www.google.com/travel/flights?q='+encodeURIComponent('Flights from '+l.ga+' to '+l.gb+' on '+d+' oneway')+'&hl=es&curr=EUR';
-const chosen=l=>{const s=S.sel[l.id];if(!s)return null;const o=(l.days[s[0]]||[])[s[1]];return o?{d:s[0],o}:null};
+const chosen=l=>{const s=S.sel[l.id];if(!s)return null;const o=(daysOf(l)[s[0]]||[]).find(x=>okey(x)===s[1]);return o?{d:s[0],o}:null};
 const flightsTotal=()=>LEGS.reduce((s,l)=>{const c=chosen(l);return s+(c?c.o[0]:0)},0);
 
 /* ---------- navegación ---------- */
@@ -332,7 +329,7 @@ function renderHome(){
  const W=Math.round((LON1-LON0)*K*CL),Hh=Math.round((LAT0-LAT1)*K);
  const svg=$('jmap');svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);
  const C=Object.fromEntries(CITIES.map(c=>[c.id,c.ll]));
- const blue='light-dark(#1d2b53,#8ea2e0)';
+ const blue='#1d2b53';
  const routes=[['t',C.tokio,C.takayama,.22],['b',C.takayama,C.shirakawago,-.3],['b',C.shirakawago,C.kanazawa,-.3],['t',C.kanazawa,C.kioto,.18],['t',C.kioto,C.osaka,-.35]];
  const land=ISL.map(p=>`<path d="M${p.map(P).join('L')}Z" fill="var(--land)" stroke="var(--line)" stroke-width="1.5" stroke-linejoin="round"/>`).join('')+`<path d="M${BIWA.map(P).join('L')}Z" fill="var(--sea)"/>`;
  const r=routes.map(([k,a,b,bd])=>`<path d="${curve(a,b,bd)}" fill="none" stroke="${blue}" stroke-width="${k==='t'?4:3.5}" stroke-linecap="round"${k==='b'?' stroke-dasharray="1 7"':''}/>`).join('');
@@ -368,12 +365,17 @@ function renderFlights(){
   return `<tr><td data-l="Día"><b>${fd(c.d)}</b>${w}</td><td data-l="Hora">${c.o[3]} → ${a.t}${a.plus?' <small>+'+a.plus+'</small>':''}</td><td data-l="Origen">${l.a}${l.jp==='a'?' ('+c.o[5]+')':''}</td><td data-l="Destino">${l.b}${l.jp==='b'&&c.o[5]?' ('+c.o[5]+')':''}</td><td data-l="Aerolínea">${esc(c.o[1])}</td><td class="p" data-l="Precio">${eur(c.o[0])}</td></tr>`}).join('');
  $('sum').innerHTML=`<thead><tr><th>Día</th><th>Hora</th><th>Origen</th><th>Destino</th><th>Aerolínea</th><th style="text-align:right">Precio</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td colspan="5" data-l="">Total por persona</td><td class="p" data-l="Total">${eur(tot)}</td></tr></tfoot>`;
  $('pax').value=S.pax;$('paxnote').textContent=`Total vuelos para ${S.pax}: ${eur(tot*S.pax)}`;
- $('legs').innerHTML=LEGS.map(l=>{
-  const d=S.day[l.id]||l.plan,opts=l.days[d]||[],max=Math.max(...Object.values(l.days).flat().map(o=>o[4]));
-  const days=Object.keys(l.days).map(k=>{const mn=Math.min(...l.days[k].map(o=>o[0]));return `<button class="day${k===l.plan?' plan':''}" data-leg="${l.id}" data-day="${k}" aria-pressed="${k===d}"><b>${fd(k)}</b><span>desde ${eur(mn)}</span></button>`}).join('');
-  const os=opts.map((o,i)=>{const a=arr(o,l.tz),on=S.sel[l.id]&&S.sel[l.id][0]===d&&S.sel[l.id][1]===i;
-   return `<button class="opt" data-leg="${l.id}" data-i="${i}" aria-pressed="${!!on}"><span class="t">${o[3]} → ${a.t}${a.plus?' <small>+'+a.plus+' día'+(a.plus>1?'s':'')+'</small>':''}</span><span class="pr">${eur(o[0])}</span><span class="a">${esc(o[1])} · ${o[2]===0?'directo':o[2]+' escala'+(o[2]>1?'s':'')} · ${durTxt(o[4])}${o[5]?' · '+o[5]:''}</span><span class="bar" aria-hidden="true"><i style="width:${(o[4]/max*100).toFixed(1)}%"></i></span></button>`}).join('');
-  return `<div class="leg"><div class="lh"><h3>${l.name}</h3><a class="gf" href="${gfUrl(l,d)}" target="_blank" rel="noopener">Ver el ${fd(d)} en Google Flights ↗</a></div><div class="days">${days}</div><div class="opts">${os}</div><p class="note">La barra indica la duración total del viaje.${l.id==='vuelta'?' No hay vuelo directo de Osaka a Madrid: todas las opciones tienen escala.':' Iberia es el único directo; vuela lunes, jueves, viernes y sábado.'}</p></div>`}).join('');
+ const upd=new Date(FL.updated);
+ $('legs').innerHTML=`<p class="note" style="margin:0 0 4px">Precios de Google Flights actualizados el ${upd.getDate()} ${MON[upd.getMonth()]} ${upd.getFullYear()} a las ${upd.getHours()}:${String(upd.getMinutes()).padStart(2,'0')}. La app busca precios nuevos la primera vez que la abres cada día.</p>`+LEGS.map(l=>{
+  const DD=daysOf(l),d=S.day[l.id]||l.plan,opts=DD[d]||[],max=Math.max(...Object.values(DD).flat().map(o=>o[4]));
+  const pm=(FL.prevMin||{})[l.id]||{};
+  const days=Object.keys(DD).map(k=>{const mn=Math.min(...DD[k].map(o=>o[0]));const df=pm[k]?mn-pm[k]:0;return `<button class="day${k===l.plan?' plan':''}" data-leg="${l.id}" data-day="${k}" aria-pressed="${k===d}"><b>${fd(k)}</b><span>desde ${eur(mn)}${df?` <em class="${df<0?'dn':'up'}">${df<0?'↓':'↑'}${Math.abs(df)} €</em>`:''}</span></button>`}).join('');
+  const sel=S.sel[l.id]||[];const all=!!(S.more&&S.more[l.id]);
+  const os=opts.map((o,i)=>{const a=arr(o,l.tz),on=sel[0]===d&&sel[1]===okey(o);if(!all&&i>=8&&!on)return '';
+   return `<button class="opt" data-leg="${l.id}" data-k="${esc(okey(o))}" aria-pressed="${on}"><span class="t">${o[3]} → ${a.t}${a.plus?' <small>+'+a.plus+' día'+(a.plus>1?'s':'')+'</small>':''}</span><span class="pr">${eur(o[0])}</span><span class="a">${esc(o[1])} · ${o[2]===0?'directo':o[2]+' escala'+(o[2]>1?'s':'')} · ${durTxt(o[4])}${o[5]?' · '+o[5]:''}</span><span class="bar" aria-hidden="true"><i style="width:${(o[4]/max*100).toFixed(1)}%"></i></span></button>`}).join('');
+  const more=opts.length>8?`<button class="addb" type="button" data-more="${l.id}">${all?'Ver solo los 8 más baratos':'Ver los '+opts.length+' vuelos de este día'}</button>`:'';
+  const lost=sel[0]&&!chosen(l)?`<p class="warn" style="color:var(--ver);font-size:14px;margin:0 0 8px">El vuelo que tenías elegido (${esc(String(sel[1]).replace('|',' · '))}, ${fd(sel[0])}) ya no aparece en Google Flights. Elige otro.</p>`:'';
+  return `<div class="leg"><div class="lh"><h3>${l.name}</h3><a class="gf" href="${gfUrl(l,d)}" target="_blank" rel="noopener">Ver el ${fd(d)} en Google Flights ↗</a></div>${lost}<div class="days">${days}</div><div class="opts">${os}</div>${more}<p class="note">${opts.length} vuelos este día, del más barato al más caro. La barra indica la duración total.${l.id==='vuelta'?' No hay vuelo directo de Osaka a Madrid: todas las opciones tienen escala.':' Iberia es el único directo; vuela lunes, jueves, viernes y sábado.'}</p></div>`}).join('');
  $('trains').innerHTML=TRAINS.map(t=>`<div><b>${t[0]}</b><br>${t[1]} · ${t[2]}<br><span class="note">${t[3]}</span></div>`).join('');
 }
 $('pax').addEventListener('change',e=>{S.pax=Math.max(1,Math.min(9,parseInt(e.target.value)||1));commit()});
@@ -445,7 +447,8 @@ function drawCity(c,pts){
 /* ---------- acciones ---------- */
 document.addEventListener('click',e=>{
  const fb=e.target.closest('.day,.opt');
- if(fb){const id=fb.dataset.leg;if(fb.classList.contains('day'))S.day[id]=fb.dataset.day;else S.sel[id]=[S.day[id]||LEGS.find(l=>l.id===id).plan,+fb.dataset.i];commit();return}
+ if(fb){const id=fb.dataset.leg;if(fb.classList.contains('day'))S.day[id]=fb.dataset.day;else S.sel[id]=[S.day[id]||LEGS.find(l=>l.id===id).plan,fb.dataset.k];commit();return}
+ const mb=e.target.closest('[data-more]');if(mb){S.more=S.more||{};S.more[mb.dataset.more]=!S.more[mb.dataset.more];commit();return}
  const b=e.target.closest('[data-act]');if(!b)return;
  const act=b.dataset.act;
  if(act==='cancel'){EDIT=null;render();return}
@@ -472,6 +475,16 @@ document.addEventListener('submit',e=>{
 
 addEventListener('hashchange',route);
 bar();route();
+/* comprobación diaria de precios: la primera vez que se abre la app cada día */
+(async()=>{
+ const t=new Date(),today=t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate();
+ let last='';try{last=localStorage.getItem('jp27flchk')||''}catch(e){}
+ if(last===today)return;
+ try{const r=await fetch('flights.json?d='+today,{cache:'no-store'});if(!r.ok)return;const j=await r.json();
+  try{localStorage.setItem('jp27flchk',today)}catch(e){}
+  if(j&&j.legs&&j.updated>FL.updated){FL=j;try{localStorage.setItem('jp27fl',JSON.stringify(j))}catch(e){}render()}
+ }catch(e){}
+})();
 }
 </script>
 </body>
