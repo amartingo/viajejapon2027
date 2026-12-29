@@ -314,7 +314,7 @@ const SV=4;
 const mk=a=>({id:'p'+(++uid),t:a[0],txt:a[1],lat:a[2],lng:a[3],src:(a[4]||'').split('').filter(Boolean),x:a[5]?1:0,note:a[6]||''});
 function defaultState(){
  const c={};for(const k in DEF)c[k]={days:DEF[k].days.map(d=>({date:d.date,title:d.title,items:d.items.map(mk)})),ideas:DEF[k].ideas.map(mk)};
- return {rev:0,v:SV,island:'miyako',pax:2,route:1,sel:Object.fromEntries(LEGS.map(l=>[l.id,l.def.slice()])),day:Object.fromEntries(LEGS.map(l=>[l.id,l.def[0]])),cities:c,uid};
+ return {rev:0,v:SV,island:'okinawa',pax:2,route:1,sel:Object.fromEntries(LEGS.map(l=>[l.id,l.def.slice()])),day:Object.fromEntries(LEGS.map(l=>[l.id,l.def[0]])),cities:c,uid};
 }
 
 /* ---------- vuelos: Google Flights, 1 adulto, solo ida, 29/12/2026 ---------- */
@@ -354,7 +354,7 @@ try{const d=JSON.parse(localStorage.getItem('jp27draft')||'null');if(d&&d.rev===
 uid=Math.max(uid,S.uid||0);
 if(!S.v||S.v<3){const d0=defaultState();S.route=S.route===2?1:2;S.cities=d0.cities;S.uid=d0.uid;S.v=3}
 if(S.v<SV){const d0=defaultState();if(!S.cities.okinawa){const off=uid;S.cities.okinawa=d0.cities.okinawa}S.v=SV}
-if(!S.island)S.island='miyako';
+if(!S.island)S.island='okinawa';
 S.sel=S.sel||{};S.day=S.day||{};if(!S.route)S.route=1;LEGS.forEach(l=>{const v=S.sel[l.id];if(!v||typeof v[1]!=='string'||!v[1])S.sel[l.id]=l.def.slice();if(!S.day[l.id])S.day[l.id]=l.def[0]});
 let dirty=JSON.stringify(S)!==JSON.stringify(base);
 let ART=null;
@@ -386,7 +386,7 @@ function nightsOf(r){const [i,v]=legsOf(r);const ci=chosen(i),cv=chosen(v);if(!c
 function cheapest(r){const [i,v]=legsOf(r);let bi=null,bv=null;for(const [d,os] of Object.entries(daysOf(i)))for(const o of os)if(!bi||o[0]<bi.o[0])bi={d,o};for(const [d,os] of Object.entries(daysOf(v)))for(const o of os)if(!bv||o[0]<bv.o[0])bv={d,o};return {bi,bv,t:(bi?bi.o[0]:0)+(bv?bv.o[0]:0)}}
 
 /* ---------- navegación ---------- */
-const NAV=()=>[['inicio','Mapa'],['vuelos','Vuelos'],['planes','Los 3 planes'],...VC().map(c=>[c.id,c.short||c.name])];
+const NAV=()=>[['inicio','Mapa'],['vuelos','Vuelos'],['planes','Los 3 planes'],...CITIES.map(c=>[c.id,(c.short||c.name)+(c.island&&c.id!==S.island?' (alt.)':'')])];
 let EDIT=null;
 function route(){
  const h=location.hash.slice(1)||'inicio';
@@ -421,11 +421,13 @@ function renderHome(){
  const blue='#1d2b53';
  const routes=[['t',C.kioto,C.osaka,-.35]];
  /* recuadro de la isla de Miyako */
- const mc=isl(),[B0,B1,BS]=mc.bounds;const IX=338,IY=462,IW=212,IH=122,ip=([lo,la])=>[+(IX+14+(lo-B0)*CL*BS).toFixed(1),+(IY+14+(B1-la)*BS).toFixed(1)];
+ const mc=isl();const IX=300,IY=478,IW=258,IH=112,B0=124.95,B1=26.95,BS=45,ip=([lo,la])=>[+(IX+10+(lo-B0)*CL*BS).toFixed(1),+(IY+8+(B1-la)*BS).toFixed(1)];
  const MIY=[[125.25,24.86],[125.29,24.925],[125.35,24.885],[125.42,24.785],[125.47,24.73],[125.40,24.715],[125.30,24.725],[125.25,24.78]],IRA=[[125.17,24.84],[125.23,24.85],[125.24,24.81],[125.18,24.80]];
  const OKI=[[127.65,26.08],[127.72,26.10],[127.80,26.25],[127.88,26.40],[128.00,26.55],[128.20,26.75],[128.30,26.87],[128.25,26.89],[128.10,26.73],[127.95,26.71],[127.87,26.61],[127.78,26.45],[127.70,26.30],[127.66,26.15]];
- const [mx,my]=ip(mc.ll),mit=allItems(mc.id).filter(isPlan);
- const inset=`<rect x="${IX}" y="${IY}" width="${IW}" height="${IH}" rx="12" fill="#dfe8f5" stroke="#9aa6c4" stroke-width="2" stroke-dasharray="6 4"/><text x="${IX+IW-10}" y="${IY+16}" text-anchor="end" font-size="11" fill="var(--mut)">${mc.id==='miyako'?'Okinawa · a 1.500 km de Osaka':'a 1.200 km de Osaka'}</text>`+(mc.id==='miyako'?[MIY,IRA]:[OKI]).map(p=>`<path d="M${p.map(ip).join('L')}Z" fill="var(--land)" stroke="var(--line)" stroke-width="1.5"/>`).join('')+`<g class="city" tabindex="0" role="link" aria-label="Abrir ${mc.name}" data-id="${mc.id}"><circle class="halo" cx="${mx}" cy="${my}" r="16" fill="var(--ver)" opacity=".18"/><circle cx="${mx}" cy="${my}" r="8" fill="var(--ver)" stroke="var(--bg)" stroke-width="3"/><text x="${IX+104}" y="${IY+44}" font-size="18" font-weight="900" fill="var(--ink)">${mc.name}</text><text x="${IX+104}" y="${IY+61}" font-size="12" fill="var(--mut)">${fd(mc.from).slice(4)} – ${fd(mc.to).slice(4)} · ${mit.length} planes</text><text x="${IX+104}" y="${IY+76}" font-size="12" fill="var(--mut)">playa · ≈ 26 °C</text></g>`;
+ const [mx,my]=ip(mc.ll);
+ const isleMark=id=>{const c=CITIES.find(x=>x.id===id),on=id===S.island,[x,y]=ip(c.ll),n=allItems(id).filter(isPlan).length;const lx=id==='okinawa'?IX+142:x+16,ly=id==='okinawa'?IY+40:y-14;
+  return `<g class="city" tabindex="0" role="link" aria-label="Abrir ${c.name}" data-id="${id}">${on?`<circle class="halo" cx="${x}" cy="${y}" r="14" fill="var(--ver)" opacity=".18"/>`:''}<circle cx="${x}" cy="${y}" r="${on?7:5}" fill="${on?'var(--ver)':'var(--bg)'}" stroke="${on?'var(--bg)':'var(--mut)'}" stroke-width="${on?3:2}"/><text x="${lx}" y="${ly}" font-size="${on?16:13}" font-weight="${on?900:700}" fill="${on?'var(--ink)':'var(--mut)'}">${c.short}${on?'':' · alternativa'}</text><text x="${lx}" y="${ly+15}" font-size="11" fill="var(--mut)">${on?fd(c.from).slice(4)+' – '+fd(c.to).slice(4)+' · '+n+' planes':'pulsa para ver sus planes'}</text></g>`};
+ const inset=`<rect x="${IX}" y="${IY}" width="${IW}" height="${IH}" rx="12" fill="#dfe8f5" stroke="#9aa6c4" stroke-width="2" stroke-dasharray="6 4"/><text x="${IX+IW-10}" y="${IY+16}" text-anchor="end" font-size="11" fill="var(--mut)">Okinawa · a 1.200–1.500 km</text>`+[MIY,IRA,OKI].map(p=>`<path d="M${p.map(ip).join('L')}Z" fill="var(--land)" stroke="var(--line)" stroke-width="1.5"/>`).join('')+isleMark(S.island==='okinawa'?'miyako':'okinawa')+isleMark(S.island);
  const land=ISL.map(p=>`<path d="M${p.map(P).join('L')}Z" fill="var(--land)" stroke="var(--line)" stroke-width="1.5" stroke-linejoin="round"/>`).join('')+`<path d="M${BIWA.map(P).join('L')}Z" fill="var(--sea)"/>`;
  const [kx,ky]=P(C.kioto),[tx0,ty0]=P(C.tokio);
  const [ox1,oy1]=P(C.osaka);const dom=`<path d="M${ox1+6} ${oy1+10}Q${ox1+50} ${oy1+120} ${mx-10} ${my+4}" fill="none" stroke="var(--ver)" stroke-width="3" stroke-dasharray="9 7"/><path d="M${mx+10} ${my+8}Q${IX+IW+110} ${IY+IH+40} ${tx0-4} ${ty0+10}" fill="none" stroke="var(--ver)" stroke-width="3" stroke-dasharray="9 7"/>`;
@@ -559,10 +561,11 @@ function row(c,it,key,idx,len,num,col){
 }
 function renderCity(c){
  const st=S.cities[c.id];
- $('ctabs').innerHTML=VC().map(x=>`<a href="#${x.id}"${x===c?' aria-current="page"':''}>${x.name}</a>`).join('');
+ $('ctabs').innerHTML=CITIES.map(x=>`<a href="#${x.id}"${x===c?' aria-current="page"':''}>${x.name}${x.island&&x.id!==S.island?' · alternativa':''}</a>`).join('');
  $('cname').innerHTML=`${c.name} <span class="note" style="font-size:20px">${c.jp}</span>`;
  const nights=Math.round((dt(c.to)-dt(c.from))/864e5);
  $('cdates').textContent=nights?`${fd(c.from)} – ${fd(c.to)} · ${nights} ${nights===1?'noche':'noches'}`:`${fd(c.from)} · de paso, sin dormir`;
+ if(c.island){$('cdates').innerHTML=esc($('cdates').textContent)+(c.id===S.island?' · <b>isla elegida</b>':` · alternativa <button class="btn" type="button" data-pick="${c.id}" style="margin-left:8px">Elegir esta isla</button>`)}
  let n=0;const pts=[];
  const html=st.days.map((d,k)=>{const col=DC[k%7];
   return `<div class="dayblk"><h3><i style="background:${col}"></i>${fd(d.date)} · ${esc(d.title)}</h3>${d.items.map((it,i)=>{let num=0;if(!it.x&&it.lat!=null){num=++n;pts.push({n,it,col})}return row(c,it,k,i,d.items.length,num,col)}).join('')}
